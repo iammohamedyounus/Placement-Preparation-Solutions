@@ -1,26 +1,10 @@
-# Java OOP & Inheritance — 10 Practical Problems
+Q1. Employee Payroll
+A company stores each Employee's id, name, and basic salary. A Manager is an employee who also has a bonus percentage and a team size.
+•	HR sometimes registers a new employee before the details arrive. They are filled in later.
+•	Calculate a manager's total salary (basic + bonus) and display all details.
+•	Test with: a manager registered with full details, and one registered with nothing yet.
 
-Clean problem statements and Java solutions covering inheritance, constructors, copy constructors, polymorphism, and method overriding.
 
-## Table of Contents
-1. [Employee Payroll](#1-employee-payroll)
-2. [Bank Account Upgrade](#2-bank-account-upgrade)
-3. [Vehicle Rental](#3-vehicle-rental)
-4. [Student Result System](#4-student-result-system)
-5. [Online Shopping Product Chain](#5-online-shopping-product-chain)
-6. [University Hierarchy](#6-university-hierarchy)
-7. [Shape Area Calculator](#7-shape-area-calculator)
-8. [Hospital Staff Management](#8-hospital-staff-management)
-9. [Notification Service](#9-notification-service)
-10. [Library Management (Hierarchical + Multilevel)](#10-library-management-hierarchical--multilevel)
-
----
-
-## 1. Employee Payroll
-
-**Problem:** An `Employee` has `id`, `name`, and `basicSalary`. A `Manager` extends `Employee` with `bonusPercentage` and `teamSize`. Support default (empty) registration and full-detail registration, calculate total salary (`basic + bonus`), and display details.
-
-```java
 class Employee {
     int id;
     String name;
@@ -83,15 +67,15 @@ public class Q1_EmployeePayroll {
     }
 }
 
-```
 
----
+Q2. Bank Account Upgrade
+A BankAccount holds an account number, holder name, and balance. A SavingsAccount adds an interest rate and a minimum balance rule.
+•	The bank wants to open a savings account that starts as an exact duplicate of an existing account's details.
+•	withdraw() in a savings account must refuse any withdrawal that drops the balance below the minimum.
+•	Add a method to credit interest.
+•	Test with: one successful and one rejected withdrawal.
 
-## 2. Bank Account Upgrade
 
-**Problem:** `BankAccount` holds `accountNumber`, `holderName`, and `balance`. `SavingsAccount` adds `interestRate` and `minBalance`, supports a copy constructor, enforces the minimum balance on `withdraw()`, and adds `creditInterest()`.
-
-```java
 class BankAccount {
     String accountNumber;
     String holderName;
@@ -164,15 +148,16 @@ public class Q2_BankAccountUpgrade {
     }
 }
 
-```
 
----
+Q3. Vehicle Rental
+A Vehicle has a registration number, brand, and rent per day. A Car adds seats and an AC flag.
+•	The rental desk creates vehicles in different ways: fully specified, placeholder entries, and clones of existing entries for a new branch.
+•	Print a message whenever an object is being built so the order of events is visible.
+•	Calculate rent for n days, with a 10% surcharge for AC cars.
+•	Answer in comments: when a Car is created, whose setup runs first, and why?
 
-## 3. Vehicle Rental
 
-**Problem:** `Vehicle` has `regNo`, `brand`, and `rentPerDay`. `Car` adds `seats` and `isAC`. Support full, default, and copy constructors with build messages, calculate rent for `n` days (+10% surcharge for AC cars), and explain construction order in comments.
 
-```java
 class Vehicle {
     String regNo;
     String brand;
@@ -250,15 +235,16 @@ public class Q3_VehicleRental {
     }
 }
 
-```
 
----
+Q4. Student Result System
+Person (name, age) → Student (roll number, department) → GraduateStudent (CGPA, thesis title).
+•	Creating a GraduateStudent must set up every detail across all three levels, with each level responsible only for its own fields.
+•	Each class has a display() that shows its parent's details first, then its own.
+•	Return "Distinction" for CGPA ≥ 8.5, "First Class" for ≥ 7, otherwise "Pass".
+•	Test with: three students of different CGPAs.
 
-## 4. Student Result System
 
-**Problem:** Multilevel inheritance: `Person (name, age)` -> `Student (rollNo, department)` -> `GraduateStudent (cgpa, thesisTitle)`. Each class initializes and displays only its own fields (calling `super` first). Classify CGPA as `"Distinction"` (>= 8.5), `"First Class"` (>= 7.0), or `"Pass"`.
 
-```java
 class Person {
     String name;
     int age;
@@ -329,15 +315,13 @@ public class Q4_StudentResultSystem {
     }
 }
 
-```
 
----
+Q5. Online Shopping Product Chain
+Product (id, name, price) → ElectronicProduct (warranty months, brand) → Smartphone (RAM, storage, battery).
+•	finalPrice() starts in Product. ElectronicProduct adds 18% GST. Smartphone applies a flat exchange discount on top.
+•	Print the final price of a smartphone and explain in comments how each level contributes.
 
-## 5. Online Shopping Product Chain
 
-**Problem:** `Product (id, name, price)` -> `ElectronicProduct (warrantyMonths, brand)` -> `Smartphone (ram, storage, battery)`. `finalPrice()` starts at base price, adds 18% GST in `ElectronicProduct`, and applies a flat exchange discount in `Smartphone`.
-
-```java
 class Product {
     int id;
     String name;
@@ -400,15 +384,15 @@ public class Q5_ProductChain {
     }
 }
 
-```
 
----
+Q6. University Hierarchy
+Institution (name, location) → College (affiliated university, number of departments) → Department (dept name, HOD).
+•	Print a message when each object is built and when it is destroyed or cleaned up.
+•	Create a Department and observe the order of both sets of messages.
+•	Answer in comments: why is the cleanup order the reverse of the build order?
 
-## 6. University Hierarchy
 
-**Problem:** `Institution (name, location)` -> `College (university, deptCount)` -> `Department (deptName, hod)`. Print messages on build and cleanup (using `AutoCloseable` for deterministic cleanup in Java), and explain why cleanup is reversed.
 
-```java
 class Institution implements AutoCloseable {
     String name;
     String location;
@@ -475,15 +459,16 @@ public class Q6_UniversityHierarchy {
     }
 }
 
-```
 
----
 
-## 7. Shape Area Calculator
+Q7. Shape Area Calculator
+A base Shape has a name and an area() method. Circle, Rectangle, and Triangle inherit from it.
+•	Store all three kinds in one collection and print each area without checking their types.
+•	Find and print the shape with the largest area.
+•	Think about whether Shape itself should ever be created with no meaningful data.
 
-**Problem:** Abstract base class `Shape` with `name` and abstract `area()`. `Circle`, `Rectangle`, and `Triangle` extend it. Store all in one collection, print each area polymorphically, and find the largest.
 
-```java
+
 import java.util.List;
 
 // Shape is abstract because a generic Shape has no meaningful area calculation on its own.
@@ -561,15 +546,14 @@ public class Q7_ShapeAreaCalculator {
     }
 }
 
-```
 
----
+Q8. Hospital Staff Management
+Staff (id, name, salary) is inherited by Doctor (specialization, consultation fee), Nurse (shift, ward number), and Technician (lab name, certifications).
+•	Pay rules: doctors earn salary plus fee × patients seen, nurses get a night-shift allowance, technicians get a certification bonus.
+•	Print a payroll report for a mixed list of staff.
 
-## 8. Hospital Staff Management
 
-**Problem:** `Staff (id, name, salary)` is inherited by `Doctor`, `Nurse`, and `Technician`, each overriding `calculatePay()` with custom allowances/bonuses. Print a payroll report for a mixed list.
 
-```java
 import java.util.List;
 
 abstract class Staff {
@@ -656,15 +640,15 @@ public class Q8_HospitalStaff {
     }
 }
 
-```
 
----
+Q9. Notification Service
+A base Notification has a recipient and a message. EmailNotification (subject, attachment flag), SMSNotification (phone number, character limit), and PushNotification (device ID, priority) inherit from it.
+•	A user can resend a previous notification as a copy, over any channel, and the copy must keep all of that channel's own details too.
+•	The SMS version must truncate messages beyond its character limit.
+•	Demonstrate one message going out through all three channels.
 
-## 9. Notification Service
 
-**Problem:** `Notification (recipient, message)` is extended by `EmailNotification`, `SMSNotification` (truncates messages exceeding `charLimit`), and `PushNotification`. Support polymorphic copying (`copy()`) so any notification can be resent with all channel-specific details intact.
 
-```java
 abstract class Notification {
     String recipient;
     String message;
@@ -763,15 +747,20 @@ public class Q9_NotificationService {
     }
 }
 
-```
 
----
 
-## 10. Library Management (Hierarchical + Multilevel)
+Q10. Library Management (Hierarchical + Multilevel)
+LibraryItem (id, title, year)
+ ├── Book (author, pages)
+ │     └── ReferenceBook (edition, isRestricted)
+ └── Magazine (issue number, publisher)
+•	Items can be catalogued with full details, as a quick placeholder, or duplicated from an existing record.
+•	Late fees: ₹2/day for books, ₹1/day for magazines. Reference books cannot be borrowed, so handle that case sensibly.
+•	Create a mixed list and print each item's details and late fee for a 5-day delay.
+•	Bonus: track how many library items have been created in total.
 
-**Problem:** `LibraryItem (id, title, year)` -> `Book (author, pages)` -> `ReferenceBook (edition, isRestricted)` and `Magazine (issueNo, publisher)`. Support default, full, and copy constructors; track total items created; calculate 5-day late fees (`₹2/day` for books, `₹1/day` for magazines, non-borrowable for reference books).
 
-```java
+
 import java.util.List;
 
 class LibraryItem {
