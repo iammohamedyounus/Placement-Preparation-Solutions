@@ -1,0 +1,900 @@
+# Java OOP & Inheritance — 10 Practical Problems
+
+Clean problem statements and Java solutions covering inheritance, constructors, copy constructors, polymorphism, and method overriding.
+
+## Table of Contents
+1. [Employee Payroll](#1-employee-payroll)
+2. [Bank Account Upgrade](#2-bank-account-upgrade)
+3. [Vehicle Rental](#3-vehicle-rental)
+4. [Student Result System](#4-student-result-system)
+5. [Online Shopping Product Chain](#5-online-shopping-product-chain)
+6. [University Hierarchy](#6-university-hierarchy)
+7. [Shape Area Calculator](#7-shape-area-calculator)
+8. [Hospital Staff Management](#8-hospital-staff-management)
+9. [Notification Service](#9-notification-service)
+10. [Library Management (Hierarchical + Multilevel)](#10-library-management-hierarchical--multilevel)
+
+---
+
+## 1. Employee Payroll
+
+**Problem:** An `Employee` has `id`, `name`, and `basicSalary`. A `Manager` extends `Employee` with `bonusPercentage` and `teamSize`. Support default (empty) registration and full-detail registration, calculate total salary (`basic + bonus`), and display details.
+
+```java
+class Employee {
+    int id;
+    String name;
+    double basicSalary;
+
+    Employee() {
+        this.id = 0;
+        this.name = "Pending";
+        this.basicSalary = 0.0;
+    }
+
+    Employee(int id, String name, double basicSalary) {
+        this.id = id;
+        this.name = name;
+        this.basicSalary = basicSalary;
+    }
+
+    void display() {
+        System.out.println("ID: " + id + ", Name: " + name + ", Basic Salary: " + basicSalary);
+    }
+}
+
+class Manager extends Employee {
+    double bonusPercentage;
+    int teamSize;
+
+    Manager() {
+        super();
+        this.bonusPercentage = 0.0;
+        this.teamSize = 0;
+    }
+
+    Manager(int id, String name, double basicSalary, double bonusPercentage, int teamSize) {
+        super(id, name, basicSalary);
+        this.bonusPercentage = bonusPercentage;
+        this.teamSize = teamSize;
+    }
+
+    double totalSalary() {
+        return basicSalary + (basicSalary * bonusPercentage / 100.0);
+    }
+
+    @Override
+    void display() {
+        super.display();
+        System.out.println("Bonus: " + bonusPercentage + "%, Team Size: " + teamSize
+                + ", Total Salary: " + totalSalary());
+    }
+}
+
+public class Q1_EmployeePayroll {
+    public static void main(String[] args) {
+        Manager m1 = new Manager(101, "Arjun", 80000, 15, 8);
+        Manager m2 = new Manager(); // Registered with no details yet
+
+        System.out.println("--- Manager 1 (Full Details) ---");
+        m1.display();
+        System.out.println("--- Manager 2 (Pending Details) ---");
+        m2.display();
+    }
+}
+
+```
+
+---
+
+## 2. Bank Account Upgrade
+
+**Problem:** `BankAccount` holds `accountNumber`, `holderName`, and `balance`. `SavingsAccount` adds `interestRate` and `minBalance`, supports a copy constructor, enforces the minimum balance on `withdraw()`, and adds `creditInterest()`.
+
+```java
+class BankAccount {
+    String accountNumber;
+    String holderName;
+    double balance;
+
+    BankAccount(String accountNumber, String holderName, double balance) {
+        this.accountNumber = accountNumber;
+        this.holderName = holderName;
+        this.balance = balance;
+    }
+
+    BankAccount(BankAccount other) {
+        this.accountNumber = other.accountNumber;
+        this.holderName = other.holderName;
+        this.balance = other.balance;
+    }
+
+    void withdraw(double amount) {
+        if (amount <= balance) {
+            balance -= amount;
+            System.out.println("Withdrew " + amount + ". New balance: " + balance);
+        } else {
+            System.out.println("Insufficient balance.");
+        }
+    }
+}
+
+class SavingsAccount extends BankAccount {
+    double interestRate;
+    double minBalance;
+
+    SavingsAccount(String accountNumber, String holderName, double balance,
+                   double interestRate, double minBalance) {
+        super(accountNumber, holderName, balance);
+        this.interestRate = interestRate;
+        this.minBalance = minBalance;
+    }
+
+    SavingsAccount(SavingsAccount other) {
+        super(other);
+        this.interestRate = other.interestRate;
+        this.minBalance = other.minBalance;
+    }
+
+    @Override
+    void withdraw(double amount) {
+        if (balance - amount < minBalance) {
+            System.out.println("Withdrawal of " + amount + " rejected! Must maintain min balance of " + minBalance);
+        } else {
+            balance -= amount;
+            System.out.println("Withdrew " + amount + " successfully. New balance: " + balance);
+        }
+    }
+
+    void creditInterest() {
+        double interest = balance * interestRate / 100.0;
+        balance += interest;
+        System.out.println("Interest credited: " + interest + ". New balance: " + balance);
+    }
+}
+
+public class Q2_BankAccountUpgrade {
+    public static void main(String[] args) {
+        SavingsAccount original = new SavingsAccount("SB1001", "Meera", 5000, 4.0, 1000);
+        SavingsAccount copy = new SavingsAccount(original);
+
+        copy.withdraw(2000);  // Successful (5000 - 2000 = 3000 >= 1000)
+        copy.withdraw(2500);  // Rejected (3000 - 2500 = 500 < 1000)
+        copy.creditInterest();
+    }
+}
+
+```
+
+---
+
+## 3. Vehicle Rental
+
+**Problem:** `Vehicle` has `regNo`, `brand`, and `rentPerDay`. `Car` adds `seats` and `isAC`. Support full, default, and copy constructors with build messages, calculate rent for `n` days (+10% surcharge for AC cars), and explain construction order in comments.
+
+```java
+class Vehicle {
+    String regNo;
+    String brand;
+    double rentPerDay;
+
+    Vehicle() {
+        this("PENDING", "Unknown", 0.0);
+    }
+
+    Vehicle(String regNo, String brand, double rentPerDay) {
+        System.out.println("[Build] Vehicle constructor running");
+        this.regNo = regNo;
+        this.brand = brand;
+        this.rentPerDay = rentPerDay;
+    }
+
+    Vehicle(Vehicle other) {
+        System.out.println("[Build] Vehicle copy constructor running");
+        this.regNo = other.regNo;
+        this.brand = other.brand;
+        this.rentPerDay = other.rentPerDay;
+    }
+
+    double calculateRent(int days) {
+        return rentPerDay * days;
+    }
+}
+
+class Car extends Vehicle {
+    int seats;
+    boolean isAC;
+
+    Car() {
+        super();
+        System.out.println("[Build] Car default constructor running");
+        this.seats = 4;
+        this.isAC = false;
+    }
+
+    Car(String regNo, String brand, double rentPerDay, int seats, boolean isAC) {
+        super(regNo, brand, rentPerDay);
+        System.out.println("[Build] Car parameterized constructor running");
+        this.seats = seats;
+        this.isAC = isAC;
+    }
+
+    Car(Car other) {
+        super(other);
+        System.out.println("[Build] Car copy constructor running");
+        this.seats = other.seats;
+        this.isAC = other.isAC;
+    }
+
+    @Override
+    double calculateRent(int days) {
+        double base = super.calculateRent(days);
+        return isAC ? base * 1.10 : base;
+    }
+}
+
+/*
+ * ANSWER: When a Car is created, Vehicle's (parent) constructor runs FIRST,
+ * followed by Car's (child) constructor.
+ * WHY: A child object depends on its inherited parent state; Java guarantees
+ * the parent part is fully initialized before the child accesses or builds upon it.
+ */
+public class Q3_VehicleRental {
+    public static void main(String[] args) {
+        Car c1 = new Car("TN-38-AB-1234", "Hyundai", 2000, 5, true);
+        System.out.println("3-day rent (AC): " + c1.calculateRent(3));
+
+        Car placeholder = new Car();
+        Car clone = new Car(c1);
+        System.out.println("Clone 3-day rent: " + clone.calculateRent(3));
+    }
+}
+
+```
+
+---
+
+## 4. Student Result System
+
+**Problem:** Multilevel inheritance: `Person (name, age)` -> `Student (rollNo, department)` -> `GraduateStudent (cgpa, thesisTitle)`. Each class initializes and displays only its own fields (calling `super` first). Classify CGPA as `"Distinction"` (>= 8.5), `"First Class"` (>= 7.0), or `"Pass"`.
+
+```java
+class Person {
+    String name;
+    int age;
+
+    Person(String name, int age) {
+        this.name = name;
+        this.age = age;
+    }
+
+    void display() {
+        System.out.println("Name: " + name + ", Age: " + age);
+    }
+}
+
+class Student extends Person {
+    String rollNo;
+    String department;
+
+    Student(String name, int age, String rollNo, String department) {
+        super(name, age);
+        this.rollNo = rollNo;
+        this.department = department;
+    }
+
+    @Override
+    void display() {
+        super.display();
+        System.out.println("Roll No: " + rollNo + ", Dept: " + department);
+    }
+}
+
+class GraduateStudent extends Student {
+    double cgpa;
+    String thesisTitle;
+
+    GraduateStudent(String name, int age, String rollNo, String department,
+                    double cgpa, String thesisTitle) {
+        super(name, age, rollNo, department);
+        this.cgpa = cgpa;
+        this.thesisTitle = thesisTitle;
+    }
+
+    String getResult() {
+        if (cgpa >= 8.5) return "Distinction";
+        if (cgpa >= 7.0) return "First Class";
+        return "Pass";
+    }
+
+    @Override
+    void display() {
+        super.display();
+        System.out.println("CGPA: " + cgpa + " (" + getResult() + "), Thesis: " + thesisTitle);
+    }
+}
+
+public class Q4_StudentResultSystem {
+    public static void main(String[] args) {
+        GraduateStudent[] students = {
+            new GraduateStudent("Karthik", 22, "G101", "AIML", 9.1, "Industrial RAG"),
+            new GraduateStudent("Priya", 22, "G102", "CSE", 7.8, "Cloud Autoscaling"),
+            new GraduateStudent("Vikram", 23, "G103", "ECE", 6.4, "Low-Power IoT")
+        };
+
+        for (GraduateStudent s : students) {
+            System.out.println("-------------------");
+            s.display();
+        }
+    }
+}
+
+```
+
+---
+
+## 5. Online Shopping Product Chain
+
+**Problem:** `Product (id, name, price)` -> `ElectronicProduct (warrantyMonths, brand)` -> `Smartphone (ram, storage, battery)`. `finalPrice()` starts at base price, adds 18% GST in `ElectronicProduct`, and applies a flat exchange discount in `Smartphone`.
+
+```java
+class Product {
+    int id;
+    String name;
+    double price;
+
+    Product(int id, String name, double price) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+    }
+
+    double finalPrice() {
+        return price; // Level 1: Base product price
+    }
+}
+
+class ElectronicProduct extends Product {
+    int warrantyMonths;
+    String brand;
+
+    ElectronicProduct(int id, String name, double price, int warrantyMonths, String brand) {
+        super(id, name, price);
+        this.warrantyMonths = warrantyMonths;
+        this.brand = brand;
+    }
+
+    @Override
+    double finalPrice() {
+        return super.finalPrice() * 1.18; // Level 2: Adds 18% GST on base price
+    }
+}
+
+class Smartphone extends ElectronicProduct {
+    int ramGB;
+    int storageGB;
+    int batteryMah;
+    double exchangeDiscount;
+
+    Smartphone(int id, String name, double price, int warrantyMonths, String brand,
+               int ramGB, int storageGB, int batteryMah, double exchangeDiscount) {
+        super(id, name, price, warrantyMonths, brand);
+        this.ramGB = ramGB;
+        this.storageGB = storageGB;
+        this.batteryMah = batteryMah;
+        this.exchangeDiscount = exchangeDiscount;
+    }
+
+    @Override
+    double finalPrice() {
+        // Level 3: Subtracts flat exchange discount from the GST-inclusive price
+        return super.finalPrice() - exchangeDiscount;
+    }
+}
+
+public class Q5_ProductChain {
+    public static void main(String[] args) {
+        Smartphone phone = new Smartphone(1, "Flagship X", 40000, 12, "Xiaomi", 12, 256, 4700, 5000);
+        // Base (40000) -> +18% GST (47200) -> -5000 exchange (42200)
+        System.out.println("Final Price: " + phone.finalPrice());
+    }
+}
+
+```
+
+---
+
+## 6. University Hierarchy
+
+**Problem:** `Institution (name, location)` -> `College (university, deptCount)` -> `Department (deptName, hod)`. Print messages on build and cleanup (using `AutoCloseable` for deterministic cleanup in Java), and explain why cleanup is reversed.
+
+```java
+class Institution implements AutoCloseable {
+    String name;
+    String location;
+
+    Institution(String name, String location) {
+        System.out.println("[Build] Institution: " + name);
+        this.name = name;
+        this.location = location;
+    }
+
+    @Override
+    public void close() {
+        System.out.println("[Cleanup] Institution: " + name);
+    }
+}
+
+class College extends Institution {
+    String university;
+    int deptCount;
+
+    College(String name, String location, String university, int deptCount) {
+        super(name, location);
+        System.out.println("[Build] College: " + university);
+        this.university = university;
+        this.deptCount = deptCount;
+    }
+
+    @Override
+    public void close() {
+        System.out.println("[Cleanup] College: " + university);
+        super.close();
+    }
+}
+
+class Department extends College {
+    String deptName;
+    String hod;
+
+    Department(String name, String location, String university, int deptCount,
+               String deptName, String hod) {
+        super(name, location, university, deptCount);
+        System.out.println("[Build] Department: " + deptName);
+        this.deptName = deptName;
+        this.hod = hod;
+    }
+
+    @Override
+    public void close() {
+        System.out.println("[Cleanup] Department: " + deptName);
+        super.close();
+    }
+}
+
+/*
+ * ANSWER: Cleanup order is the reverse of build order (Department -> College -> Institution).
+ * WHY: The child class may depend on resources held by the parent class. Cleaning up
+ * the child first ensures it finishes using parent state before the parent is torn down.
+ */
+public class Q6_UniversityHierarchy {
+    public static void main(String[] args) {
+        try (Department dept = new Department("HICET", "Coimbatore", "Anna Univ", 12, "AIML", "Dr. Rao")) {
+            System.out.println("-> Using department: " + dept.deptName);
+        }
+    }
+}
+
+```
+
+---
+
+## 7. Shape Area Calculator
+
+**Problem:** Abstract base class `Shape` with `name` and abstract `area()`. `Circle`, `Rectangle`, and `Triangle` extend it. Store all in one collection, print each area polymorphically, and find the largest.
+
+```java
+import java.util.List;
+
+// Shape is abstract because a generic Shape has no meaningful area calculation on its own.
+abstract class Shape {
+    String name;
+
+    Shape(String name) {
+        this.name = name;
+    }
+
+    abstract double area();
+}
+
+class Circle extends Shape {
+    double radius;
+
+    Circle(double radius) {
+        super("Circle");
+        this.radius = radius;
+    }
+
+    @Override
+    double area() {
+        return Math.PI * radius * radius;
+    }
+}
+
+class Rectangle extends Shape {
+    double width, height;
+
+    Rectangle(double width, double height) {
+        super("Rectangle");
+        this.width = width;
+        this.height = height;
+    }
+
+    @Override
+    double area() {
+        return width * height;
+    }
+}
+
+class Triangle extends Shape {
+    double base, height;
+
+    Triangle(double base, double height) {
+        super("Triangle");
+        this.base = base;
+        this.height = height;
+    }
+
+    @Override
+    double area() {
+        return 0.5 * base * height;
+    }
+}
+
+public class Q7_ShapeAreaCalculator {
+    public static void main(String[] args) {
+        List<Shape> shapes = List.of(
+            new Circle(5),
+            new Rectangle(4, 10),
+            new Triangle(6, 8)
+        );
+
+        Shape largest = shapes.get(0);
+        for (Shape s : shapes) {
+            double a = s.area();
+            System.out.printf("%s area: %.2f%n", s.name, a);
+            if (a > largest.area()) {
+                largest = s;
+            }
+        }
+        System.out.printf("Largest Shape: %s (%.2f)%n", largest.name, largest.area());
+    }
+}
+
+```
+
+---
+
+## 8. Hospital Staff Management
+
+**Problem:** `Staff (id, name, salary)` is inherited by `Doctor`, `Nurse`, and `Technician`, each overriding `calculatePay()` with custom allowances/bonuses. Print a payroll report for a mixed list.
+
+```java
+import java.util.List;
+
+abstract class Staff {
+    int id;
+    String name;
+    double salary;
+
+    Staff(int id, String name, double salary) {
+        this.id = id;
+        this.name = name;
+        this.salary = salary;
+    }
+
+    abstract double calculatePay();
+}
+
+class Doctor extends Staff {
+    String specialization;
+    double consultationFee;
+    int patientsSeen;
+
+    Doctor(int id, String name, double salary, String specialization, double consultationFee, int patientsSeen) {
+        super(id, name, salary);
+        this.specialization = specialization;
+        this.consultationFee = consultationFee;
+        this.patientsSeen = patientsSeen;
+    }
+
+    @Override
+    double calculatePay() {
+        return salary + (consultationFee * patientsSeen);
+    }
+}
+
+class Nurse extends Staff {
+    String shift;
+    int wardNo;
+    double nightAllowance;
+
+    Nurse(int id, String name, double salary, String shift, int wardNo, double nightAllowance) {
+        super(id, name, salary);
+        this.shift = shift;
+        this.wardNo = wardNo;
+        this.nightAllowance = nightAllowance;
+    }
+
+    @Override
+    double calculatePay() {
+        return salary + (shift.equalsIgnoreCase("Night") ? nightAllowance : 0);
+    }
+}
+
+class Technician extends Staff {
+    String labName;
+    int certifications;
+    double bonusPerCert;
+
+    Technician(int id, String name, double salary, String labName, int certifications, double bonusPerCert) {
+        super(id, name, salary);
+        this.labName = labName;
+        this.certifications = certifications;
+        this.bonusPerCert = bonusPerCert;
+    }
+
+    @Override
+    double calculatePay() {
+        return salary + (certifications * bonusPerCert);
+    }
+}
+
+public class Q8_HospitalStaff {
+    public static void main(String[] args) {
+        List<Staff> staffList = List.of(
+            new Doctor(1, "Dr. Nair", 90000, "Cardiology", 500, 20),
+            new Nurse(2, "Anitha", 35000, "Night", 4, 4000),
+            new Technician(3, "Suresh", 30000, "Pathology", 3, 1500)
+        );
+
+        System.out.println("--- Hospital Payroll Report ---");
+        for (Staff s : staffList) {
+            System.out.printf("ID: %d | Name: %-10s | Role: %-10s | Total Pay: %.2f%n",
+                    s.id, s.name, s.getClass().getSimpleName(), s.calculatePay());
+        }
+    }
+}
+
+```
+
+---
+
+## 9. Notification Service
+
+**Problem:** `Notification (recipient, message)` is extended by `EmailNotification`, `SMSNotification` (truncates messages exceeding `charLimit`), and `PushNotification`. Support polymorphic copying (`copy()`) so any notification can be resent with all channel-specific details intact.
+
+```java
+abstract class Notification {
+    String recipient;
+    String message;
+
+    Notification(String recipient, String message) {
+        this.recipient = recipient;
+        this.message = message;
+    }
+
+    abstract Notification copy();
+    abstract void send();
+}
+
+class EmailNotification extends Notification {
+    String subject;
+    boolean hasAttachment;
+
+    EmailNotification(String recipient, String message, String subject, boolean hasAttachment) {
+        super(recipient, message);
+        this.subject = subject;
+        this.hasAttachment = hasAttachment;
+    }
+
+    @Override
+    Notification copy() {
+        return new EmailNotification(recipient, message, subject, hasAttachment);
+    }
+
+    @Override
+    void send() {
+        System.out.println("[Email] To: " + recipient + " | Subject: " + subject
+                + " | Attachment: " + hasAttachment + " | Msg: " + message);
+    }
+}
+
+class SMSNotification extends Notification {
+    String phoneNumber;
+    int charLimit;
+
+    SMSNotification(String recipient, String message, String phoneNumber, int charLimit) {
+        super(recipient, message);
+        this.phoneNumber = phoneNumber;
+        this.charLimit = charLimit;
+    }
+
+    @Override
+    Notification copy() {
+        return new SMSNotification(recipient, message, phoneNumber, charLimit);
+    }
+
+    @Override
+    void send() {
+        String finalMsg = message.length() > charLimit
+                ? message.substring(0, charLimit) + "..."
+                : message;
+        System.out.println("[SMS] To: " + phoneNumber + " (" + recipient + ") | Msg: " + finalMsg);
+    }
+}
+
+class PushNotification extends Notification {
+    String deviceId;
+    String priority;
+
+    PushNotification(String recipient, String message, String deviceId, String priority) {
+        super(recipient, message);
+        this.deviceId = deviceId;
+        this.priority = priority;
+    }
+
+    @Override
+    Notification copy() {
+        return new PushNotification(recipient, message, deviceId, priority);
+    }
+
+    @Override
+    void send() {
+        System.out.println("[Push] Device: " + deviceId + " | Priority: " + priority
+                + " | Msg: " + message);
+    }
+}
+
+public class Q9_NotificationService {
+    public static void main(String[] args) {
+        String msg = "Your order #4021 has been shipped and will arrive tomorrow.";
+        Notification[] channels = {
+            new EmailNotification("user@example.com", msg, "Order Shipped", true),
+            new SMSNotification("Alex", msg, "+91-9876543210", 30),
+            new PushNotification("Alex", msg, "DEV-9981", "HIGH")
+        };
+
+        for (Notification n : channels) {
+            n.send();
+            Notification resend = n.copy();
+            resend.send();
+        }
+    }
+}
+
+```
+
+---
+
+## 10. Library Management (Hierarchical + Multilevel)
+
+**Problem:** `LibraryItem (id, title, year)` -> `Book (author, pages)` -> `ReferenceBook (edition, isRestricted)` and `Magazine (issueNo, publisher)`. Support default, full, and copy constructors; track total items created; calculate 5-day late fees (`₹2/day` for books, `₹1/day` for magazines, non-borrowable for reference books).
+
+```java
+import java.util.List;
+
+class LibraryItem {
+    static int totalItems = 0;
+
+    int id;
+    String title;
+    int year;
+
+    LibraryItem() {
+        this(0, "Placeholder", 2026);
+    }
+
+    LibraryItem(int id, String title, int year) {
+        this.id = id;
+        this.title = title;
+        this.year = year;
+        totalItems++;
+    }
+
+    LibraryItem(LibraryItem other) {
+        this(other.id, other.title, other.year);
+    }
+
+    String lateFee(int daysLate) {
+        return "₹0";
+    }
+
+    void display() {
+        System.out.print("ID: " + id + " | Title: " + title + " (" + year + ")");
+    }
+}
+
+class Book extends LibraryItem {
+    String author;
+    int pages;
+
+    Book() {
+        super();
+        this.author = "Unknown";
+        this.pages = 0;
+    }
+
+    Book(int id, String title, int year, String author, int pages) {
+        super(id, title, year);
+        this.author = author;
+        this.pages = pages;
+    }
+
+    Book(Book other) {
+        super(other);
+        this.author = other.author;
+        this.pages = other.pages;
+    }
+
+    @Override
+    String lateFee(int daysLate) {
+        return "₹" + (daysLate * 2);
+    }
+
+    @Override
+    void display() {
+        super.display();
+        System.out.print(" | Author: " + author + " | Pages: " + pages);
+    }
+}
+
+class ReferenceBook extends Book {
+    int edition;
+    boolean isRestricted;
+
+    ReferenceBook(int id, String title, int year, String author, int pages, int edition, boolean isRestricted) {
+        super(id, title, year, author, pages);
+        this.edition = edition;
+        this.isRestricted = isRestricted;
+    }
+
+    @Override
+    String lateFee(int daysLate) {
+        return isRestricted ? "Not borrowable (in-library only)" : super.lateFee(daysLate);
+    }
+
+    @Override
+    void display() {
+        super.display();
+        System.out.print(" | Edition: " + edition + " | Restricted: " + isRestricted);
+    }
+}
+
+class Magazine extends LibraryItem {
+    int issueNo;
+    String publisher;
+
+    Magazine(int id, String title, int year, int issueNo, String publisher) {
+        super(id, title, year);
+        this.issueNo = issueNo;
+        this.publisher = publisher;
+    }
+
+    @Override
+    String lateFee(int daysLate) {
+        return "₹" + daysLate;
+    }
+
+    @Override
+    void display() {
+        super.display();
+        System.out.print(" | Issue: #" + issueNo + " | Publisher: " + publisher);
+    }
+}
+
+public class Q10_LibraryManagement {
+    public static void main(String[] args) {
+        Book b1 = new Book(101, "Clean Code", 2008, "Robert Martin", 464);
+        Book b1Copy = new Book(b1);
+        ReferenceBook ref = new ReferenceBook(102, "CLRS Algorithms", 2022, "Cormen", 1312, 4, true);
+        Magazine mag = new Magazine(103, "Wired", 2026, 42, "Conde Nast");
+
+        List<LibraryItem> items = List.of(b1, b1Copy, ref, mag);
+        for (LibraryItem item : items) {
+            item.display();
+            System.out.println(" | 5-day Late Fee: " + item.lateFee(5));
+        }
+        System.out.println("Total Library Items Created: " + LibraryItem.totalItems);
+    }
+}
