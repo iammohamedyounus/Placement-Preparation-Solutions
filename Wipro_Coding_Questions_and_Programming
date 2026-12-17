@@ -1,0 +1,503 @@
+# Java Problem Solutions
+
+This repository contains clean Java solutions for 9 unique coding problems.
+
+## Table of Contents
+1. [Sock Merchant (Sales by Match)](#1-sock-merchant-sales-by-match)
+2. [Counting Valleys](#2-counting-valleys)
+3. [Array Left Rotation](#3-array-left-rotation)
+4. [Print Matrix in Spiral Form](#4-print-matrix-in-spiral-form)
+5. [Generate Pythagorean Triplets](#5-generate-pythagorean-triplets)
+6. [Class Monitor (Name Cuts)](#6-class-monitor-name-cuts)
+7. [Corona for Computer (Bit Right Shift)](#7-corona-for-computer-bit-right-shift)
+8. [Count Numbers with K Set Bits](#8-count-numbers-with-k-set-bits)
+9. [Total Momentum of Linked List](#9-total-momentum-of-linked-list)
+
+---
+
+## 1. Sock Merchant (Sales by Match)
+
+**Problem:** Given an integer `n` and an array `ar` representing sock colors, determine how many matching pairs of socks exist.
+
+* **Input:** Line 1: `n` (number of socks). Line 2: `n` space-separated integers `ar[i]`.
+* **Constraints:** `1 <= n <= 100`, `1 <= ar[i] <= 100`
+* **Output:** Total number of matching pairs.
+* **Sample Input:**
+
+```
+
+9
+10 20 20 10 10 30 50 10 20
+
+```
+* **Sample Output:** `3`
+* **Complexity:** Time `O(n)` | Space `O(n)`
+
+```java
+import java.util.*;
+
+public class Q1_SockMerchant {
+  public static int sockMerchant(int n, int[] ar) {
+      Set<Integer> unpaired = new HashSet<>();
+      int pairs = 0;
+
+      for (int color : ar) {
+          if (unpaired.contains(color)) {
+              pairs++;
+              unpaired.remove(color);
+          } else {
+              unpaired.add(color);
+          }
+      }
+      return pairs;
+  }
+
+  public static void main(String[] args) {
+      Scanner sc = new Scanner(System.in);
+      int n = sc.nextInt();
+      int[] ar = new int[n];
+      for (int i = 0; i < n; i++) {
+          ar[i] = sc.nextInt();
+      }
+      System.out.println(sockMerchant(n, ar));
+      sc.close();
+  }
+}
+
+```
+
+---
+
+## 2. Counting Valleys
+
+**Problem:** Given a sequence of `n` uphill (`U`) and downhill (`D`) steps starting and ending at sea level (altitude `0`), count how many valleys are traversed. A valley starts with a step down from sea level and ends with a step up back to sea level.
+
+* **Input:** Line 1: integer `n`. Line 2: string of length `n` containing `U` and `D`.
+* **Constraints:** `2 <= n <= 10^6`
+* **Output:** Number of valleys walked through.
+* **Sample Input:**
+```
+8
+UDDDUDUU
+
+```
+
+
+* **Sample Output:** `1`
+* **Complexity:** Time `O(n)` | Space `O(1)`
+
+```java
+import java.util.*;
+
+public class Q2_CountingValleys {
+    public static int countingValleys(int n, String path) {
+        int altitude = 0;
+        int valleys = 0;
+
+        for (int i = 0; i < n; i++) {
+            char step = path.charAt(i);
+            if (step == 'U') {
+                altitude++;
+                if (altitude == 0) {
+                    valleys++;
+                }
+            } else {
+                altitude--;
+            }
+        }
+        return valleys;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        String path = sc.next();
+        System.out.println(countingValleys(n, path));
+        sc.close();
+    }
+}
+
+```
+
+---
+
+## 3. Array Left Rotation
+
+**Problem:** Perform `d` left rotations on an array of size `n` and print the resulting array on a single line.
+
+* **Input:** Line 1: `n` and `d`. Line 2: `n` space-separated integers `a[i]`.
+* **Constraints:** `1 <= n <= 10^5`, `1 <= d <= n`, `1 <= a[i] <= 10^8`
+* **Output:** Updated array as space-separated integers.
+* **Sample Input:**
+```
+5 4
+1 2 3 4 5
+
+```
+
+
+* **Sample Output:** `5 1 2 3 4`
+* **Complexity:** Time `O(n)` | Space `O(n)`
+
+```java
+import java.util.*;
+
+public class Q3_LeftRotation {
+    public static int[] rotLeft(int[] a, int d) {
+        int n = a.length;
+        int[] result = new int[n];
+        d = d % n;
+
+        for (int i = 0; i < n; i++) {
+            result[i] = a[(i + d) % n];
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int d = sc.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
+        }
+
+        int[] rotated = rotLeft(a, d);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            sb.append(rotated[i]).append(i < n - 1 ? " " : "");
+        }
+        System.out.println(sb.toString());
+        sc.close();
+    }
+}
+
+```
+
+---
+
+## 4. Print Matrix in Spiral Form
+
+**Problem:** Given a 2D array (matrix) of dimensions `rows x cols`, print its elements in clockwise spiral order. *(Also covers Question 6, which is a duplicate.)*
+
+* **Sample Input:**
+```
+1  2  3  4
+5  6  7  8
+9 10 11 12
+13 14 15 16
+
+```
+
+
+* **Sample Output:** `1 2 3 4 8 12 16 15 14 13 9 5 6 7 11 10`
+* **Complexity:** Time `O(R * C)` | Space `O(1)` auxiliary
+
+```java
+import java.util.*;
+
+public class Q4_SpiralMatrix {
+    public static void printSpiral(int[][] matrix, int rows, int cols) {
+        int top = 0, bottom = rows - 1;
+        int left = 0, right = cols - 1;
+        StringBuilder sb = new StringBuilder();
+
+        while (top <= bottom && left <= right) {
+            for (int i = left; i <= right; i++) {
+                sb.append(matrix[top][i]).append(" ");
+            }
+            top++;
+
+            for (int i = top; i <= bottom; i++) {
+                sb.append(matrix[i][right]).append(" ");
+            }
+            right--;
+
+            if (top <= bottom) {
+                for (int i = right; i >= left; i--) {
+                    sb.append(matrix[bottom][i]).append(" ");
+                }
+                bottom--;
+            }
+
+            if (left <= right) {
+                for (int i = bottom; i >= top; i--) {
+                    sb.append(matrix[i][left]).append(" ");
+                }
+                left++;
+            }
+        }
+        System.out.println(sb.toString().trim());
+    }
+
+    public static void main(String[] args) {
+        int[][] matrix1 = {
+            { 1,  2,  3,  4},
+            { 5,  6,  7,  8},
+            { 9, 10, 11, 12},
+            {13, 14, 15, 16}
+        };
+        printSpiral(matrix1, 4, 4);
+
+        int[][] matrix2 = {
+            { 1,  2,  3,  4,  5,  6},
+            { 7,  8,  9, 10, 11, 12},
+            {13, 14, 15, 16, 17, 18}
+        };
+        printSpiral(matrix2, 3, 6);
+    }
+}
+
+```
+
+---
+
+## 5. Generate Pythagorean Triplets
+
+**Problem:** Given a `limit`, generate all Pythagorean triplets `(a, b, c)` such that `a^2 + b^2 = c^2` and `c <= limit` using Euclid's formula (`a = m^2 - n^2`, `b = 2mn`, `c = m^2 + n^2`).
+
+* **Sample Input:** `20`
+* **Sample Output:**
+```
+3 4 5
+8 6 10
+5 12 13
+15 8 17
+12 16 20
+
+```
+
+
+* **Complexity:** Time `O(k)` (where `k` is number of triplets) | Space `O(1)`
+
+```java
+import java.util.*;
+
+public class Q5_PythagoreanTriplets {
+    public static void generateTriplets(int limit) {
+        int c = 0;
+        int m = 2;
+
+        while (c < limit) {
+            for (int n = 1; n < m; n++) {
+                int a = m * m - n * n;
+                int b = 2 * m * n;
+                c = m * m + n * n;
+
+                if (c > limit) {
+                    break;
+                }
+                System.out.println(a + " " + b + " " + c);
+            }
+            m++;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int limit = sc.nextInt();
+        generateTriplets(limit);
+        sc.close();
+    }
+}
+
+```
+
+---
+
+## 6. Class Monitor (Name Cuts)
+
+**Problem:** An HOD records student ranks sequentially. Every time a student arrives with a strictly lower rank than the current minimum rank recorded so far, the previous name is cut and replaced. Count the total number of names cut.
+
+* **Input:** Line 1: integer `N`. Line 2: `N` space-separated ranks.
+* **Constraints:** `N <= 10^9`, `rank <= 10000`
+* **Output:** Number of names cut.
+* **Sample Input:**
+```
+6
+4 3 7 2 6 1
+
+```
+
+
+* **Sample Output:** `3`
+* **Complexity:** Time `O(n)` | Space `O(1)`
+
+```java
+import java.util.*;
+
+public class Q7_ClassMonitor {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        if (n <= 0) {
+            System.out.println(0);
+            sc.close();
+            return;
+        }
+
+        int minRank = sc.nextInt();
+        int cuts = 0;
+
+        for (int i = 1; i < n; i++) {
+            int rank = sc.nextInt();
+            if (rank < minRank) {
+                minRank = rank;
+                cuts++;
+            }
+        }
+        System.out.println(cuts);
+        sc.close();
+    }
+}
+
+```
+
+---
+
+## 7. Corona for Computer (Bit Right Shift)
+
+**Problem:** Given an array `V` of `N` integers and a virus with `n` spikes that removes the `n` least significant bits (LSBs) from each number, print the resulting array.
+
+* **Input:** Line 1: integer `N`. Line 2: `N` space-separated integers `V[i]`. Line 3: integer `n` (spikes).
+* **Output:** `N` space-separated resulting integers.
+* **Sample Input:**
+```
+5
+1 2 3 4 5
+2
+
+```
+
+
+* **Sample Output:** `0 0 0 1 1`
+* **Complexity:** Time `O(N)` | Space `O(1)` auxiliary
+
+```java
+import java.util.*;
+
+public class Q8_CoronaForComputer {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int N = sc.nextInt();
+        int[] v = new int[N];
+        for (int i = 0; i < N; i++) {
+            v[i] = sc.nextInt();
+        }
+        int spikes = sc.nextInt();
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < N; i++) {
+            int result = (spikes >= 32) ? 0 : (v[i] >> spikes);
+            sb.append(result).append(i < N - 1 ? " " : "");
+        }
+        System.out.println(sb.toString());
+        sc.close();
+    }
+}
+
+```
+
+---
+
+## 8. Count Numbers with K Set Bits
+
+**Problem:** Given `n` and `k`, count how many positive integers strictly less than `n` have exactly `k` set bits (`1`s) in their binary representation.
+
+* **Input:** Two space-separated integers `n` and `k`.
+* **Constraints:** `1 <= n <= 10000`, `1 <= k <= 10`
+* **Output:** Count of matching integers.
+* **Sample Input:** `7 2`
+* **Sample Output:** `3`
+* **Complexity:** Time `O(n)` | Space `O(1)`
+
+```java
+import java.util.*;
+
+public class Q9_CountSetBits {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int k = sc.nextInt();
+
+        int count = 0;
+        for (int i = 1; i < n; i++) {
+            if (Integer.bitCount(i) == k) {
+                count++;
+            }
+        }
+        System.out.println(count);
+        sc.close();
+    }
+}
+
+```
+
+---
+
+## 9. Total Momentum of Linked List
+
+**Problem:** Given a linked list of `n` nodes where each node stores a particle's `mass` and `velocity`, calculate the total momentum (`sum of mass * velocity`).
+
+* **Input:** Line 1: integer `n`. Next `n` lines: space-separated `mass` and `velocity`.
+* **Constraints:** `1 <= n <= 10000`, `1 <= m, v <= 100`
+* **Output:** Single integer denoting total momentum.
+* **Sample Input:**
+```
+4
+1 3
+2 4
+2 3
+4 5
+
+```
+
+
+* **Sample Output:** `37`
+* **Complexity:** Time `O(n)` | Space `O(n)`
+
+```java
+import java.util.*;
+
+public class Q10_TotalMomentum {
+    static class Node {
+        int mass;
+        int velocity;
+        Node next;
+
+        Node(int mass, int velocity) {
+            this.mass = mass;
+            this.velocity = velocity;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        Node head = null, tail = null;
+        for (int i = 0; i < n; i++) {
+            int m = sc.nextInt();
+            int v = sc.nextInt();
+            Node newNode = new Node(m, v);
+            if (head == null) {
+                head = tail = newNode;
+            } else {
+                tail.next = newNode;
+                tail = newNode;
+            }
+        }
+
+        int totalMomentum = 0;
+        Node curr = head;
+        while (curr != null) {
+            totalMomentum += curr.mass * curr.velocity;
+            curr = curr.next;
+        }
+
+        System.out.println(totalMomentum);
+        sc.close();
+    }
+}
