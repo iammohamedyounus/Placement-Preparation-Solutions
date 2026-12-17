@@ -1,0 +1,384 @@
+# Java Arrays  — 10 Practical Problems
+
+Clean problem statements and Java solutions demonstrating core `java.util.Arrays` methods.
+
+## Table of Contents
+1. [Log Window Slice & Padding](#1-log-window-slice--padding)
+2. [Case-Insensitive Leaderboard Tie-Breaker](#2-case-insensitive-leaderboard-tie-breaker)
+3. [First Divergent Packet Byte](#3-first-divergent-packet-byte)
+4. [Bulk Price Adjustment with Parallel Prefix](#4-bulk-price-adjustment-with-parallel-prefix)
+5. [Lazy Slot Population](#5-lazy-slot-population)
+6. [Nested Grid Integrity Check](#6-nested-grid-integrity-check)
+7. [Unsigned Protocol Header Comparison](#7-unsigned-protocol-header-comparison)
+8. [Capacity Expansion Without Losing Tail State](#8-capacity-expansion-without-losing-tail-state)
+9. [Bounded Insertion Point Lookup](#9-bounded-insertion-point-lookup)
+10. [Fixed-View Mutation Guardrail](#10-fixed-view-mutation-guardrail)
+
+---
+
+## 1. Log Window Slice & Padding
+
+**Scenario:** A telemetry collector captures sensor readings in a fixed-size ring buffer (`double[] samples`), and an exporter needs a snapshot from index `start` (inclusive) to `end` (exclusive). When `end` extends past `samples.length`, missing tail slots default to `0.0`.
+
+**Task:** Write `extractWindow(double[] samples, int start, int end)` using `Arrays.copyOfRange`. Throw `IllegalArgumentException` if `start < 0` or `start > end`.
+
+```java
+import java.util.Arrays;
+
+public class Q1_LogWindowSlice {
+    public static double[] extractWindow(double[] samples, int start, int end) {
+        if (samples == null) {
+            throw new IllegalArgumentException("samples cannot be null");
+        }
+        if (start < 0 || start > end) {
+            throw new IllegalArgumentException("Invalid range: start=" + start + ", end=" + end);
+        }
+        // Automatically pads with 0.0 when end > samples.length
+        return Arrays.copyOfRange(samples, start, end);
+    }
+
+    public static void main(String[] args) {
+        double[] samples = {12.5, 13.0, 14.2, 15.8};
+        System.out.println(Arrays.toString(extractWindow(samples, 1, 6)));
+        // Output: [13.0, 14.2, 15.8, 0.0, 0.0]
+    }
+}
+
+```
+
+---
+
+## 2. Case-Insensitive Leaderboard Tie-Breaker
+
+**Scenario:** An esports match service stores player handles in a `String[]` and must sort them in place by descending score, breaking ties alphabetically without regard to case.
+
+**Task:** Implement `rankPlayers(String[] players, int[] scores)` using `Arrays.sort` and a custom `Comparator<Integer>` over index keys without mutating `scores`.
+
+```java
+import java.util.Arrays;
+
+public class Q2_LeaderboardSort {
+    public static void rankPlayers(String[] players, int[] scores) {
+        if (players.length != scores.length) {
+            throw new IllegalArgumentException("players and scores must have equal length");
+        }
+
+        int n = players.length;
+        Integer[] indices = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            indices[i] = i;
+        }
+
+        Arrays.sort(indices, (i, j) -> {
+            int scoreCmp = Integer.compare(scores[j], scores[i]); // descending
+            if (scoreCmp != 0) {
+                return scoreCmp;
+            }
+            return players[i].compareToIgnoreCase(players[j]); // ascending, case-insensitive
+        });
+
+        String[] sortedPlayers = new String[n];
+        for (int i = 0; i < n; i++) {
+            sortedPlayers[i] = players[indices[i]];
+        }
+        System.arraycopy(sortedPlayers, 0, players, 0, n);
+    }
+
+    public static void main(String[] args) {
+        String[] players = {"zoe", "Alice", "bob", "charlie"};
+        int[] scores = {100, 150, 150, 120};
+        rankPlayers(players, scores);
+        System.out.println("Ranked: " + Arrays.toString(players));
+        System.out.println("Original scores: " + Arrays.toString(scores));
+        // Output: Ranked: [Alice, bob, charlie, zoe]
+        // Output: Original scores: [100, 150, 150, 120]
+    }
+}
+
+```
+
+---
+
+## 3. First Divergent Packet Byte
+
+**Scenario:** Two replication nodes exchange frame payloads as `byte[]` arrays. The coordinator checks whether two frames match and, if not, finds the exact byte offset where divergence starts.
+
+**Task:** Implement `firstDiffIndex(byte[] primary, byte[] replica)` using `Arrays.mismatch`. Return `-1` when identical, and document prefix behavior.
+
+```java
+import java.util.Arrays;
+
+public class Q3_FirstDivergentByte {
+    /**
+     * Returns the first index where primary and replica differ, or -1 if identical.
+     * Prefix behavior: If one array is a proper prefix of the other,
+     * Arrays.mismatch returns the length of the shorter array (the index
+     * where the shorter array ends and the longer one continues).
+     */
+    public static int firstDiffIndex(byte[] primary, byte[] replica) {
+        return Arrays.mismatch(primary, replica);
+    }
+
+    public static void main(String[] args) {
+        byte[] a = {1, 2, 3, 4};
+        byte[] b = {1, 2, 9, 4};
+        byte[] c = {1, 2};
+        byte[] d = {1, 2, 3, 4};
+
+        System.out.println(firstDiffIndex(a, b)); // 2
+        System.out.println(firstDiffIndex(a, c)); // 2 (length of shorter prefix)
+        System.out.println(firstDiffIndex(a, d)); // -1 (identical)
+    }
+}
+
+```
+
+---
+
+## 4. Bulk Price Adjustment with Parallel Prefix
+
+**Scenario:** A financial backtester tracks daily percentage multipliers (`double[] factors`) starting from an `initialCapital`.
+
+**Task:** Implement `computeDailyBalances(double initialCapital, double[] factors)` so index `i` holds the cumulative balance after applying `factors[0..i]`. Use `Arrays.parallelPrefix` for the cumulative product and `Arrays.stream` to validate finite values.
+
+```java
+import java.util.Arrays;
+
+public class Q4_ParallelPrefixBalances {
+    public static double[] computeDailyBalances(double initialCapital, double[] factors) {
+        if (!Double.isFinite(initialCapital)) {
+            throw new IllegalArgumentException("initialCapital must be finite");
+        }
+        double[] balances = Arrays.copyOf(factors, factors.length);
+        Arrays.parallelPrefix(balances, (a, b) -> a * b);
+
+        for (int i = 0; i < balances.length; i++) {
+            balances[i] *= initialCapital;
+        }
+
+        boolean allFinite = Arrays.stream(balances).allMatch(Double::isFinite);
+        if (!allFinite) {
+            throw new ArithmeticException("Non-finite balance detected (overflow or NaN)");
+        }
+        return balances;
+    }
+
+    public static void main(String[] args) {
+        double[] factors = {1.01, 0.99, 1.02};
+        double[] result = computeDailyBalances(1000.0, factors);
+        System.out.println(Arrays.toString(result));
+        // Output: [1010.0, 999.9, 1019.898]
+    }
+}
+
+```
+
+---
+
+## 5. Lazy Slot Population
+
+**Scenario:** A distributed worker pool pre-allocates `String[] workerIds` and needs deterministic IDs like `"worker-000"`, `"worker-001"`, etc. Pools with `>= 10,000` entries should populate in parallel.
+
+**Task:** Implement `initWorkerIds(String[] workerIds, String prefix)` using `Arrays.setAll` for small arrays and `Arrays.parallelSetAll` for large ones, with zero shared mutable state.
+
+```java
+import java.util.Arrays;
+
+public class Q5_WorkerIdInit {
+    private static final int PARALLEL_THRESHOLD = 10_000;
+
+    public static void initWorkerIds(String[] workerIds, String prefix) {
+        if (workerIds.length >= PARALLEL_THRESHOLD) {
+            Arrays.parallelSetAll(workerIds, i -> String.format("%s-%03d", prefix, i));
+        } else {
+            Arrays.setAll(workerIds, i -> String.format("%s-%03d", prefix, i));
+        }
+    }
+
+    public static void main(String[] args) {
+        String[] smallPool = new String[4];
+        initWorkerIds(smallPool, "worker");
+        System.out.println(Arrays.toString(smallPool));
+        // Output: [worker-000, worker-001, worker-002, worker-003]
+
+        String[] largePool = new String[10_000];
+        initWorkerIds(largePool, "node");
+        System.out.println(largePool[9999]); // node-9999
+    }
+}
+
+```
+
+---
+
+## 6. Nested Grid Integrity Check
+
+**Scenario:** A spreadsheet engine caches computed sheet states as `Object[][]` rows containing primitives and nested `Object[]` cells. Snapshots need structural/value equality checks and a composite cache digest.
+
+**Task:** Implement `areSheetsEqual(Object[][] a, Object[][] b)` using `Arrays.deepEquals` and `sheetDigest(Object[][] grid)` using `Arrays.deepHashCode`.
+
+```java
+import java.util.Arrays;
+
+public class Q6_NestedGridIntegrity {
+    public static boolean areSheetsEqual(Object[][] a, Object[][] b) {
+        return Arrays.deepEquals(a, b);
+    }
+
+    public static int sheetDigest(Object[][] grid) {
+        return Arrays.deepHashCode(grid);
+    }
+
+    public static void main(String[] args) {
+        Object[][] sheet1 = {
+            {"A1", 10, 3.14},
+            {"B1", new Object[]{"nested", 42}}
+        };
+        Object[][] sheet2 = {
+            {"A1", 10, 3.14},
+            {"B1", new Object[]{"nested", 42}}
+        };
+
+        System.out.println("Distinct references: " + (sheet1 != sheet2)); // true
+        System.out.println("Deep equal: " + areSheetsEqual(sheet1, sheet2)); // true
+        System.out.println("Equal digests: " + (sheetDigest(sheet1) == sheetDigest(sheet2))); // true
+    }
+}
+
+```
+
+---
+
+## 7. Unsigned Protocol Header Comparison
+
+**Scenario:** A binary network parser compares raw `byte[]` magic headers where byte values `128–255` represent unsigned octets (`0x80–0xFF`), not negative signed bytes.
+
+**Task:** Implement `compareUnsignedHeaders(byte[] left, byte[] right)` using `Arrays.compareUnsigned` and verify `{(byte) 200}` sorts after `{(byte) 50}` and `{(byte) 127}`.
+
+```java
+import java.util.Arrays;
+
+public class Q7_UnsignedHeaderCompare {
+    public static int compareUnsignedHeaders(byte[] left, byte[] right) {
+        return Arrays.compareUnsigned(left, right);
+    }
+
+    public static void main(String[] args) {
+        byte[] b50 = {(byte) 50};
+        byte[] b127 = {(byte) 127};
+        byte[] b200 = {(byte) 200};
+
+        if (compareUnsignedHeaders(b200, b50) <= 0) {
+            throw new AssertionError("Expected 200 > 50 (unsigned)");
+        }
+        if (compareUnsignedHeaders(b200, b127) <= 0) {
+            throw new AssertionError("Expected 200 > 127 (unsigned)");
+        }
+        System.out.println("All unsigned header assertions passed.");
+    }
+}
+
+```
+
+---
+
+## 8. Capacity Expansion Without Losing Tail State
+
+**Scenario:** A dynamic event queue backs its elements with an `Event[]` array. When full, it grows capacity while preserving existing elements at indices `0` through `size - 1` and leaving new slots as `null`.
+
+**Task:** Implement `growQueue(Event[] current, int newCapacity)` using `Arrays.copyOf`. Throw `IllegalArgumentException` if `newCapacity < current.length`.
+
+```java
+import java.util.Arrays;
+
+public class Q8_QueueGrowth {
+    static class Event {
+        final String name;
+        Event(String name) { this.name = name; }
+        @Override public String toString() { return name; }
+    }
+
+    public static Event[] growQueue(Event[] current, int newCapacity) {
+        if (newCapacity < current.length) {
+            throw new IllegalArgumentException(
+                "newCapacity (" + newCapacity + ") < current.length (" + current.length + ")"
+            );
+        }
+        return Arrays.copyOf(current, newCapacity);
+    }
+
+    public static void main(String[] args) {
+        Event[] queue = {new Event("INIT"), new Event("SYNC")};
+        Event[] expanded = growQueue(queue, 4);
+        System.out.println(Arrays.toString(expanded));
+        // Output: [INIT, SYNC, null, null]
+    }
+}
+
+```
+
+---
+
+## 9. Bounded Insertion Point Lookup
+
+**Scenario:** An audit log stores sorted epoch timestamps (`long[] timestamps`), and queries search only active partition indices `[fromIndex, toIndex)`.
+
+**Task:** Implement `findOrInsertionSlot(long[] timestamps, int fromIndex, int toIndex, long targetKey)` using `Arrays.binarySearch(timestamps, fromIndex, toIndex, targetKey)`. Convert negative return values to the exact insertion index.
+
+```java
+import java.util.Arrays;
+
+public class Q9_BoundedBinarySearch {
+    public static int findOrInsertionSlot(long[] timestamps, int fromIndex, int toIndex, long targetKey) {
+        int idx = Arrays.binarySearch(timestamps, fromIndex, toIndex, targetKey);
+        return (idx >= 0) ? idx : -(idx + 1);
+    }
+
+    public static void main(String[] args) {
+        long[] timestamps = {1000L, 2000L, 3000L, 5000L, 7000L};
+        System.out.println(findOrInsertionSlot(timestamps, 1, 4, 3000L)); // 2 (found)
+        System.out.println(findOrInsertionSlot(timestamps, 1, 4, 4000L)); // 3 (insert before 5000L)
+        System.out.println(findOrInsertionSlot(timestamps, 1, 4, 1500L)); // 1 (insert at fromIndex)
+    }
+}
+
+```
+
+---
+
+## 10. Fixed-View Mutation Guardrail
+
+**Scenario:** A legacy API returns a `List<String>` backed by an array via `Arrays.asList(array)` so callers can update existing slots in place (such as resetting a roster to `"OPEN"` via `Arrays.fill`), while preventing structural `add` or `remove` operations.
+
+**Task:** Implement `resetShiftRoster(String[] roster, String defaultRole)` using `Arrays.fill`, expose a fixed-size view via `Arrays.asList(roster)`, and verify in-place updates reflect on `roster` while `list.add(...)` throws `UnsupportedOperationException`.
+
+```java
+import java.util.Arrays;
+import java.util.List;
+
+public class Q10_FixedViewRoster {
+    public static List<String> resetShiftRoster(String[] roster, String defaultRole) {
+        Arrays.fill(roster, defaultRole);
+        return Arrays.asList(roster);
+    }
+
+    public static void main(String[] args) {
+        String[] roster = {"Alice", "Bob", "Charlie"};
+        List<String> view = resetShiftRoster(roster, "OPEN");
+
+        // Modifying through the List updates the backing array
+        view.set(1, "Dana");
+        System.out.println("Backing array: " + Arrays.toString(roster));
+        // Output: Backing array: [OPEN, Dana, OPEN]
+
+        // Structural mutation is blocked
+        try {
+            view.add("Eve");
+            throw new AssertionError("Expected UnsupportedOperationException");
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Caught expected exception: " + e.getClass().getSimpleName());
+        }
+    }
+}
+
+```
